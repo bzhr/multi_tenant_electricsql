@@ -1,0 +1,10 @@
+_build
+deps
+node_modules
+.git
+.gitignore
+cover
+assets/node_modules
+tmp
+.elixir_ls
+

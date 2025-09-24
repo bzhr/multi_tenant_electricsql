@@ -1,0 +1,24 @@
+{
+  "name": "elixir-dev",
+  "dockerComposeFile": [
+    "../docker-compose.yml"
+  ],
+  "service": "server",
+  "workspaceFolder": "/app",
+  "overrideCommand": true,
+  "containerEnv": {
+    "VSCODE_AGENT_FOLDER": "/home/vscode/.vscode-server"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  },
+  "postCreateCommand": "mix local.hex --force && mix local.rebar --force && mix deps.get"
+  ,
+  "postAttachCommand": [
+    "bash",
+    "-lc",
+    "mix deps.get && mix compile && mix ecto.create && mix ecto.migrate && nohup mix phx.server > /home/vscode/phx.log 2>&1 &"
+  ]
+}

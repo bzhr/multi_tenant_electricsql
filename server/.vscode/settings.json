@@ -1,0 +1,9 @@
+{
+  "editor.defaultFormatter": "elixir-lsp.elixir-ls",
+  "[elixir]": {
+    "editor.defaultFormatter": "JakeBecker.elixir-ls",
+    "editor.formatOnSave": true
+  },
+  "elixirLS.mixEnv": "dev",
+  "elixirLS.fetchDeps": false
+}

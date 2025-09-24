@@ -1,0 +1,81 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: electric_pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: electric_dev
+    command:
+      - "postgres"
+      - "-c"
+      - "wal_level=logical"
+      - "-c"
+      - "max_wal_senders=10"
+      - "-c"
+      - "max_replication_slots=10"
+    ports:
+      - "5432:5432"
+
+  electric:
+    image: electricsql/electric:latest
+    container_name: electric_service
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/electric_dev
+      LOG_LEVEL: info
+      ELECTRIC_HOST: 0.0.0.0
+      ELECTRIC_PORT: 3000
+      # Development only: allow running without a secret
+      # For production, remove this and set ELECTRIC_SECRET instead
+      ELECTRIC_INSECURE: "true"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+
+  server:
+    build:
+      context: ./server
+      target: dev
+    environment:
+      PHX_SERVER: "true"
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/electric_dev
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./server:/app
+      - server_deps:/app/deps
+      - server_build:/app/_build
+    depends_on:
+      - postgres
+
+  client:
+    build:
+      context: ./client
+      target: dev
+    environment:
+      # Use localhost because the browser runs on the host and fetches these URLs
+      # Point Electric URL directly at the Electric service (no proxy)
+      VITE_ELECTRIC_URL: http://localhost:3000
+      VITE_API_URL: http://localhost:4000
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      - client_node_modules:/app/node_modules
+    depends_on:
+      - server
+      - electric
+
+networks:
+  default:
+    name: electric_net
+volumes:
+  server_deps:
+  server_build:
+  client_node_modules:
